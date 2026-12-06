@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FF Clash Championship</title>
+<style>
+:root{--bg:#05030f;--tx:#f6f6ff;--mut:#c4c2e0;--a:#ff3df2;--b:#38f5e0;--v:#8b6bff;--ok:#2ee59d;--bad:#ff4d6d;
+--glass:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.5;overflow-x:hidden}
+#bgv{position:fixed;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;z-index:0;filter:blur(3px) saturate(1.25) brightness(.8);pointer-events:none}
+.shade{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,rgba(10,5,40,.15),rgba(5,3,15,.62)),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 18px 60px}
+.hero{min-height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.glass,.card,.count div,.row,.tag{background:var(--glass);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 18px rgba(255,255,255,.04),0 18px 40px rgba(0,0,0,.4)}
+.tag{color:var(--b);padding:6px 18px;border-radius:99px;letter-spacing:.2em;font-size:13px;text-transform:uppercase;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 26px rgba(56,245,224,.6)}}
+h1{font-size:clamp(44px,13vw,96px);line-height:.95;font-weight:800;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(100deg,#fff 15%,var(--b) 40%,var(--a) 62%,#fff 85%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(139,107,255,.55));animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{color:var(--mut);max-width:520px;text-shadow:0 2px 12px #000}
+.count{display:flex;gap:10px;margin-top:6px}
+.count div{border-radius:20px;padding:10px 0;width:74px}
+.count b{display:block;font-size:30px;color:#fff;text-shadow:0 0 14px var(--b)}.count span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.btn{display:inline-block;border:1px solid rgba(255,255,255,.5);cursor:pointer;font:inherit;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,rgba(139,107,255,.95),rgba(56,245,224,.75));padding:14px 34px;border-radius:99px;text-decoration:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 12px 28px rgba(139,107,255,.45);text-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 16px 38px rgba(56,245,224,.55)}
+.btn:disabled{opacity:.5;transform:none;cursor:wait}
+.btn.sm{padding:7px 16px;font-size:14px}.btn.red{background:linear-gradient(135deg,var(--bad),#ff8a5c)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 44px}
+.card{border-radius:26px;padding:18px;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-6px)}
+.card small{color:var(--mut);text-transform:uppercase;letter-spacing:.14em;font-size:12px}.card h3{font-size:26px;color:#fff;text-shadow:0 0 14px var(--a)}
+h2{font-size:30px;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 14px;text-shadow:0 2px 14px #000}
+h2 i{color:var(--b);font-style:normal}
+form.card{display:grid;gap:14px;padding:24px;border-radius:30px}
+label{display:grid;gap:6px;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.1em}
+input{font:inherit;font-size:18px;color:#1b1633;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:99px;padding:13px 20px;outline:0;box-shadow:inset 0 2px 6px rgba(80,60,160,.18);transition:box-shadow .2s}
+input::placeholder{color:#7d77a6}
+input:focus{box-shadow:0 0 0 3px rgba(56,245,224,.6),inset 0 2px 6px rgba(80,60,160,.18)}
+.msg{padding:12px 16px;border-radius:18px;font-size:16px;display:none;backdrop-filter:blur(10px)}
+.msg.show{display:block;animation:pop .4s}.msg.ok{background:rgba(46,229,157,.18);border:1px solid var(--ok);color:#b9ffe3}.msg.err{background:rgba(255,77,109,.2);border:1px solid var(--bad);color:#ffd0d9}.msg.wait{background:rgba(56,245,224,.14);border:1px solid var(--b);color:#d4fffa}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+pre{white-space:pre-wrap;background:rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:10px;margin-top:8px;color:#fff;font:15px monospace}
+.list{display:grid;gap:10px;margin-bottom:40px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:22px;padding:12px 18px;animation:pop .4s}
+.row span{color:var(--mut);font-size:14px}.row .n{font-weight:700;font-size:18px}
+.row .act{display:flex;gap:6px}
+.empty{color:var(--mut);text-align:center;padding:16px;text-shadow:0 2px 10px #000}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+section{margin-bottom:40px}
+#admin{display:none}
+footer{text-align:center;color:var(--mut);font-size:14px;padding-top:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.count div{width:66px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+:root{--fd:"Orbitron","Segoe UI",system-ui,sans-serif}
+h1,h2,.count b,.card h3,.btn,.tag,.ovbox h3{font-family:var(--fd)}
+h1{font-size:clamp(34px,10.5vw,78px);line-height:1.05;animation:shine 5s linear infinite,glitch 6s infinite}
+h2{font-size:22px;letter-spacing:.1em}
+.count b{font-size:26px}.card h3{font-size:20px}
+.btn{font-size:14px;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:sheen 3s infinite}
+@keyframes sheen{55%,100%{left:140%}}
+@keyframes glitch{0%,91%,100%{transform:none}92%{transform:translate(-4px,1px) skewX(5deg);text-shadow:none}94%{transform:translate(4px,-1px) skewX(-4deg)}96%{transform:translate(-2px,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(34px);filter:blur(8px)}}
+.hero>*{animation-fill-mode:both}
+.hero>.tag{animation:rise .8s both,pulse 2.4s 1s infinite}.hero>.sub{animation:rise .8s .25s both}.hero>.count{animation:rise .8s .4s both}.hero>.btn{animation:rise .8s .55s both}.hero>h1{animation:rise .9s .1s both,shine 5s linear infinite,glitch 6s 2s infinite}
+.cue{color:var(--b);font-size:22px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(10px);opacity:.4}}
+.count b.flip{animation:flip .35s}
+@keyframes flip{from{transform:translateY(-10px) scale(1.2);opacity:.3}}
+.grid{grid-template-columns:repeat(2,1fr)}
+.tilt{transform-style:preserve-3d;transition:transform .15s,box-shadow .35s}
+.card.tilt:hover{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 24px 50px rgba(139,107,255,.45)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--b),var(--a));box-shadow:0 0 12px var(--b);transition:width 1.2s cubic-bezier(.2,.9,.3,1)}
+.neon{position:relative}
+.neon::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),var(--b),var(--a),var(--v),var(--b));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite;pointer-events:none}
+@keyframes spin{to{--ang:360deg}}
+#cur{position:fixed;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,rgba(56,245,224,.2),transparent 65%);z-index:0;pointer-events:none;left:-400px;top:-400px}
+.chip{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5;display:none}
+.row{animation:rowin .6s both}
+@keyframes rowin{from{opacity:0;transform:translateX(-30px) scale(.96)}}
+input[type=datetime-local],input[type=number]{width:100%}
+.hint{font-size:12px;color:var(--mut);letter-spacing:0;text-transform:none}
+.st{text-align:center;display:none;padding:26px 20px;border-radius:30px}
+.st.show{display:block;animation:pop .5s}
+.badge{display:inline-block;font-family:var(--fd);letter-spacing:.14em;font-size:13px;padding:7px 18px;border-radius:99px;margin-bottom:10px}
+.badge.p{background:rgba(255,200,60,.18);border:1px solid #ffc83c;color:#ffe29a;animation:pulse2 1.8s infinite}
+.badge.a{background:rgba(46,229,157,.2);border:1px solid var(--ok);color:#b9ffe3;box-shadow:0 0 22px rgba(46,229,157,.6)}
+@keyframes pulse2{50%{box-shadow:0 0 22px rgba(255,200,60,.7)}}
+.st h3{font-family:var(--fd);font-size:22px;color:#fff}
+.radar{width:70px;height:70px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--b);position:relative}
+.radar::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(56,245,224,.6),transparent 40%);animation:rot 1.6s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:rot .7s linear infinite}
+.ov{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(5,3,15,.62);backdrop-filter:blur(8px)}
+.ov.show{display:grid;animation:pop .3s}
+.ovbox{width:min(360px,88vw);text-align:center;border-radius:34px;padding:28px 22px;animation:boxin .7s cubic-bezier(.2,1.4,.4,1);position:relative;z-index:62}
+@keyframes boxin{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+.ovbox h3{font-size:24px;margin:8px 0 6px;color:#fff;text-shadow:0 0 16px var(--b)}.ovbox p{color:var(--mut);margin-bottom:16px}
+.ovbox.gold h3{text-shadow:0 0 18px #ffc83c}
+.chk{width:110px;height:110px;filter:drop-shadow(0 0 14px var(--ok))}
+.ovbox.gold .chk{filter:drop-shadow(0 0 16px #ffc83c)}
+.chk circle{stroke-dasharray:300;stroke-dashoffset:300;animation:dr .8s .15s forwards}
+.chk path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s .8s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+#cf{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
+.roomc{display:none;margin-top:14px;text-align:center;padding:22px;border-radius:30px;animation:pop .6s}
+.roomc h3{font-family:var(--fd);font-size:20px;color:#fff;margin:6px 0 10px}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:10px 14px;margin:8px 0;text-align:left}
+.kv span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.1em;display:block}
+.kv b{font-family:var(--fd);font-size:19px;color:#fff;letter-spacing:.06em;word-break:break-all;text-shadow:0 0 12px var(--b)}
+.when{color:var(--mut);font-size:15px;text-shadow:0 2px 10px #000}.live{display:none;font-family:var(--fd);font-size:22px;color:#fff;padding:8px 22px;border-radius:99px;background:rgba(255,77,109,.25);border:1px solid var(--bad);animation:pulse 1.4s infinite}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<video id="bgv" autoplay muted loop playsinline preload="auto" src="bg.mp4"></video><div class="shade"></div><canvas id="fx"></canvas>
+<main>
+<button class="btn sm chip" id="chip" type="button">⚙ Admin Panel</button>
+<header class="hero">
+  <div class="tag">⚡ Free Fire Tournament</div>
+  <h1 id="title">FF Clash<br>Championship</h1>
+  <p class="sub" id="note"></p>
+  <div class="count" id="count"><div><b>00</b><span>Din</span></div><div><b>00</b><span>Ghanta</span></div><div><b>00</b><span>Min</span></div><div><b>00</b><span>Sec</span></div></div>
+  <div class="when" id="when"></div><div class="live" id="live">🔴 LIVE NOW</div>
+  <a href="#reg" class="btn">Register Karo</a>
+  <div class="cue">▼</div>
+</header>
+<section class="grid rv">
+  <div class="card tilt"><small>Prize Pool</small><h3 id="pz">-</h3></div>
+  <div class="card tilt"><small>Mode</small><h3 id="md">-</h3></div>
+  <div class="card tilt"><small>Entry</small><h3 id="en">-</h3></div>
+  <div class="card tilt"><small>Slots</small><h3 id="sl">0/48</h3><div class="bar"><i id="bar"></i></div></div>
+</section>
+<section id="reg" class="rv">
+  <h2>Player <i>Registration</i></h2>
+  <div class="card neon" id="auth" style="text-align:center;padding:22px">
+    <p id="who" style="color:var(--mut);margin-bottom:12px">Register karne ke liye pehle Gmail se login karo.</p>
+    <button class="btn" id="gl" type="button">Google se Login</button>
+    <button class="btn sm red" id="lo" type="button" style="display:none">Logout</button>
+    <div class="msg" id="amsg"></div>
+  </div>
+  <div class="card st neon" id="st"></div>
+  <div class="card roomc neon" id="roomc"></div>
+  <form class="card neon" id="form" autocomplete="off" style="display:none;margin-top:14px">
+    <label>In-game Naam<input id="fn" required maxlength="30" placeholder="e.g. RAJA_FF"></label>
+    <label>Free Fire UID<input id="fu" required inputmode="numeric" pattern="[0-9]{8,12}" maxlength="12" placeholder="8 se 12 digit ka UID"></label>
+    <label>Team Naam (optional)<input id="ft" maxlength="30" placeholder="Team ka naam"></label>
+    <button class="btn" id="sb" type="submit">Submit Registration</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</section>
+<section id="admin" class="rv">
+  <h2>Admin <i>Clearance</i></h2>
+  <div class="list" id="pending"></div>
+  <h2>Tournament <i>Settings</i></h2>
+  <form class="card neon" id="cfg" autocomplete="off">
+    <label>Tournament Naam<input id="c_title" maxlength="60"><span class="hint">Line todne ke liye | lagao (e.g. FF Clash|Championship)</span></label>
+    <label>Start Date aur Time<input id="c_start" type="datetime-local"></label>
+    <label>Prize Pool<input id="c_prize" maxlength="30"></label>
+    <label>Mode<input id="c_mode" maxlength="30"></label>
+    <label>Entry<input id="c_entry" maxlength="30"></label>
+    <label>Total Slots<input id="c_slots" type="number" min="1" max="999"></label>
+    <label>Tagline / Note<input id="c_note" maxlength="140"></label>
+    <button class="btn" type="submit">Save Changes</button>
+    <div class="msg" id="cmsg"></div>
+  </form>
+  <h2 style="margin-top:34px">Room <i>Details</i></h2>
+  <form class="card neon" id="roomf" autocomplete="off" onsubmit="return false">
+    <label>Room ID<input id="r_id" maxlength="40"></label>
+    <label>Password<input id="r_pass" maxlength="40"></label>
+    <label>Note (optional)<input id="r_note" maxlength="100" placeholder="e.g. Match 8:00 PM par start hoga"></label>
+    <div class="hint" id="rst"></div>
+    <button class="btn" id="r_send" type="button">Sabko Bhejo</button>
+    <button class="btn red" id="r_hide" type="button">Hide Karo</button>
+    <div class="msg" id="rmsg"></div>
+  </form>
+</section>
+<section class="rv">
+  <h2>Approved <i>Players</i> <span id="cnt" style="color:var(--mut);font-size:16px"></span></h2>
+  <div class="list" id="approved"><div class="empty">Abhi koi approved player nahi.</div></div>
+</section>
+<footer>© FF Clash Championship</footer>
+</main>
+<div class="ov" id="ov"><div class="ovbox glass" id="ovb">
+  <svg class="chk" viewBox="0 0 110 110" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="55" cy="55" r="47" stroke="currentColor"/><path d="M32 57l16 16 31-34" stroke="currentColor"/></svg>
+  <h3 id="ovt"></h3><p id="ovp"></p><button class="btn sm" id="ovc" type="button">Theek Hai</button>
+</div></div>
+<canvas id="cf"></canvas><div id="cur"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== Firebase settings (yahan apni details aati hain) =====
+const FB={apiKey:"AIzaSyAbf7HDYLkcfCswHrmkZB_Z-9lSkPu83OA",authDomain:"ff-tournament-47.firebaseapp.com",projectId:"ff-tournament-47",appId:"1:86628283793:web:360e6df327b3ef554a1630"};
+const ADMIN="zubairxrabiya@gmail.com";
+
+const $=i=>document.getElementById(i);
+const DEF={title:"FF Clash|Championship",start:"2026-12-27T20:00",prize:"₹5,000",mode:"Squad / Solo",entry:"Free",slots:48,note:"Apna naam aur UID bhar kar register karo. Admin ki clearance (approval) milte hi tum list mein aa jaoge."};
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null};
+let cfg={...DEF},START=pd(cfg.start),user=null,me=null,isOwner=false,requests={},approved={},myReq=null,myRoom=null,roomCfg=null,prevAppr=null,roomSeen=false,subs=[],db=null,auth=null;
+try{$("bgv").play().catch(()=>{})}catch(e){}
+
+function applyCfg(){
+  const t=$("title");t.textContent="";
+  String(cfg.title).split("|").forEach((s,i)=>{if(i)t.appendChild(document.createElement("br"));t.appendChild(document.createTextNode(s))});
+  document.title=String(cfg.title).replace("|"," ");
+  $("note").textContent=cfg.note;$("pz").textContent=cfg.prize;$("md").textContent=cfg.mode;$("en").textContent=cfg.entry;
+  START=pd(cfg.start)||pd(DEF.start);tick();render();
+}
+function tick(){
+  const diff=START-Date.now(),s=Math.floor(Math.max(0,diff)/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60],b=$("count").querySelectorAll("b");
+  for(let i=0;i<4;i++){const x=String(v[i]).padStart(2,"0");if(b[i].textContent!==x){b[i].textContent=x;b[i].classList.remove("flip");void b[i].offsetWidth;b[i].classList.add("flip")}}
+  $("live").style.display=diff<=0?"inline-block":"none";
+  $("when").textContent="Start: "+START.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+setInterval(tick,1000);
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add("in")}),{threshold:.1});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+addEventListener("pointermove",e=>{const c=$("cur");c.style.left=e.clientX+"px";c.style.top=e.clientY+"px"});
+document.querySelectorAll(".tilt").forEach(el=>{
+  el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform="perspective(600px) rotateY("+x*16+"deg) rotateX("+-y*16+"deg) translateY(-4px)"});
+  el.addEventListener("pointerleave",()=>{el.style.transform=""});
+});
+(function(){
+  const c=$("fx"),x=c.getContext("2d"),P=[];let W,H;
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
+  for(let i=0;i<46;i++)P.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,v:Math.random()*.7+.25,d:Math.random()*2-1});
+  (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.v;p.x+=p.d*.3;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}x.beginPath();x.arc(p.x%W,p.y,p.r,0,6.3);x.fillStyle="rgba("+(p.r>1.6?"255,61,242":"56,245,224")+","+(.3+p.r/5)+")";x.fill()});requestAnimationFrame(f)})();
+})();
+function confetti(gold){
+  const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=gold?["#ffc83c","#fff3b0","#ff8a3c","#ff3df2"]:["#38f5e0","#ff3df2","#8b6bff","#ffffff"],P=[];
+  for(let i=0;i<130;i++){const a=Math.random()*6.28,s=Math.random()*11+4;P.push({x:innerWidth/2,y:innerHeight*.42,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,w:Math.random()*8+4,h:Math.random()*5+3,r:Math.random()*6,vr:Math.random()*.4-.2,c:cols[i%4],l:1})}
+  const t0=Date.now();
+  (function f(){x.clearRect(0,0,c.width,c.height);let al=0;
+    P.forEach(p=>{p.vy+=.28;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.007;if(p.l>0){al++;x.save();x.globalAlpha=Math.max(p.l,0);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}});
+    if(al&&Date.now()-t0<4500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+function showOv(gold,t,p){
+  const b=$("ovb");b.className="ovbox glass"+(gold?" gold":"");b.style.color=gold?"#ffc83c":"#2ee59d";
+  const svg=b.querySelector("svg");svg.parentNode.replaceChild(svg.cloneNode(true),svg);
+  $("ovt").textContent=t;$("ovp").textContent=p;$("ov").className="ov show";confetti(gold);
+}
+$("ovc").onclick=()=>{$("ov").className="ov"};
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))$("ov").className="ov"});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const msg=(id,t,k)=>{const m=$(id);m.className="msg show "+k;m.innerHTML=t};
+const seen=()=>{try{return localStorage.getItem("ffAppr")==="1"}catch(e){return false}};
+const mark=()=>{try{localStorage.setItem("ffAppr","1")}catch(e){}};
+
+function render(){
+  const A=Object.keys(approved),n=A.length,slots=Number(cfg.slots)||48;
+  $("cnt").textContent=n?"("+n+")":"";$("sl").textContent=n+"/"+slots;$("bar").style.width=Math.min(100,n/slots*100)+"%";
+  $("approved").innerHTML=n?A.map((k,i)=>{const a=approved[k];return '<div class="row" style="animation-delay:'+i*70+'ms"><div><div class="n">'+(i+1)+'. '+esc(a.name)+'</div><span>UID: '+esc(a.uid)+(a.team?' · '+esc(a.team):'')+'</span></div><span style="color:var(--ok)">✔ Approved</span></div>'}).join(""):'<div class="empty">Abhi koi approved player nahi.</div>';
+  if(isOwner){
+    const R=Object.keys(requests).filter(k=>!approved[k]);
+    $("pending").innerHTML=R.length?R.map(k=>{const r=requests[k];return '<div class="row"><div><div class="n">'+esc(r.name)+'</div><span>UID: '+esc(r.uid)+(r.team?' · '+esc(r.team):'')+'</span></div><div class="act"><button class="btn sm" data-ok="'+esc(k)+'">Approve</button><button class="btn sm red" data-no="'+esc(k)+'">Reject</button></div></div>'}).join(""):'<div class="empty">Koi pending request nahi.</div>';
+  }
+  const st=$("st");
+  $("form").style.display=(user&&!isOwner&&!myReq)?"grid":"none";
+  if(user&&!isOwner&&myReq){
+    st.className="card st neon show";
+    const ok=!!approved[me],det='<p style="color:var(--mut)">'+esc(myReq.name)+' · UID '+esc(myReq.uid)+(myReq.team?' · '+esc(myReq.team):'')+'</p>';
+    st.innerHTML=ok?'<span class="badge a">✔ APPROVED</span><h3>Tum Approved Ho!</h3>'+det+'<p>Tournament ke liye ready raho 🔥</p>':'<div class="radar"></div><span class="badge p">⏳ PENDING</span><h3>Clearance ka wait</h3>'+det+'<p style="color:var(--mut)">Admin approve karega to yahin dikh jayega.</p>';
+    if((ok&&prevAppr===false)||(ok&&prevAppr===null&&!seen())){mark();showOv(true,"APPROVED! 🎉","Badhai ho! Admin ne tumhari registration approve kar di.")}
+    prevAppr=ok;
+  }else st.className="card st neon";
+  const c=$("roomc"),ap=user&&!isOwner&&approved[me];
+  if(!ap){c.style.display="none";return}
+  c.style.display="block";
+  c.innerHTML=myRoom?'<span class="badge a">🔓 ROOM READY</span><h3>Room Details</h3><div class="kv"><div><span>Room ID</span><b>'+esc(myRoom.id)+'</b></div><button class="btn sm" data-cp="'+esc(myRoom.id)+'" type="button">Copy</button></div><div class="kv"><div><span>Password</span><b>'+esc(myRoom.pass)+'</b></div><button class="btn sm" data-cp="'+esc(myRoom.pass)+'" type="button">Copy</button></div>'+(myRoom.note?'<p style="color:var(--mut);margin-top:8px">'+esc(myRoom.note)+'</p>':''):'<span class="badge p">🔒 LOCKED</span><h3>Room Details</h3><p style="color:var(--mut)">Admin jab room dega, ID aur password yahin dikh jayenge.</p>';
+}
+$("roomc").addEventListener("click",e=>{const t=e.target.getAttribute("data-cp");if(!t)return;try{navigator.clipboard.writeText(t)}catch(x){}e.target.textContent="Copied ✔";setTimeout(()=>{e.target.textContent="Copy"},1500)});
+
+function fillCfg(){
+  if($("cfg").contains(document.activeElement))return;
+  $("c_title").value=cfg.title;$("c_start").value=cfg.start;$("c_prize").value=cfg.prize;$("c_mode").value=cfg.mode;$("c_entry").value=cfg.entry;$("c_slots").value=cfg.slots;$("c_note").value=cfg.note;
+}
+function fillRoom(){
+  if($("roomf").contains(document.activeElement))return;
+  $("r_id").value=roomCfg?roomCfg.id||"":"";$("r_pass").value=roomCfg?roomCfg.pass||"":"";$("r_note").value=roomCfg?roomCfg.note||"":"";
+  $("rst").textContent=roomCfg&&roomCfg.released?"🟢 Abhi approved players ko dikh raha hai":"🔴 Abhi players ko hidden hai";
+}
+const rdata=()=>({id:$("r_id").value.trim(),pass:$("r_pass").value.trim(),note:$("r_note").value.trim()});
+applyCfg();fillCfg();
+
+if(FB.apiKey.startsWith("PASTE")){
+  $("gl").style.display="none";msg("amsg","Setup abhi baaki hai (Firebase details nahi daali gayi).","err");
+}else{
+  const app=initializeApp(FB);auth=getAuth(app);db=getFirestore(app);
+  const prov=new GoogleAuthProvider();
+  $("gl").onclick=async()=>{try{await signInWithPopup(auth,prov)}catch(e){if(e.code!=="auth/popup-closed-by-user"){try{await signInWithRedirect(auth,prov)}catch(x){msg("amsg","Login nahi hua. Dobara try karo.","err")}}}};
+  $("lo").onclick=async()=>{await signOut(auth);location.reload()};
+  $("chip").onclick=()=>$("admin").scrollIntoView({behavior:"smooth"});
+
+  onSnapshot(doc(db,"config","main"),s=>{if(s.exists()){cfg={...DEF,...s.data()};applyCfg();fillCfg()}},()=>{});
+  onSnapshot(collection(db,"approved"),s=>{approved={};s.forEach(d=>{approved[d.id]=d.data()});render()},()=>{});
+
+  onAuthStateChanged(auth,u=>{
+    subs.forEach(f=>f());subs=[];user=u;me=u?u.uid:null;
+    isOwner=!!u&&(u.email||"").toLowerCase()===ADMIN.toLowerCase();
+    $("gl").style.display=u?"none":"inline-block";$("lo").style.display=u?"inline-block":"none";
+    $("who").textContent=u?("Login: "+(u.email||"")+(isOwner?" (Admin)":"")):"Register karne ke liye pehle Gmail se login karo.";
+    $("admin").style.display=isOwner?"block":"none";$("chip").style.display=isOwner?"block":"none";
+    if(u){
+      if(isOwner){
+        subs.push(onSnapshot(collection(db,"requests"),s=>{requests={};s.forEach(d=>{requests[d.id]=d.data()});render()},()=>{}));
+        subs.push(onSnapshot(doc(db,"room","admincfg"),s=>{roomCfg=s.exists()?s.data():null;fillRoom()},()=>{}));
+      }else{
+        subs.push(onSnapshot(doc(db,"requests",me),s=>{myReq=s.exists()?s.data():null;render()},()=>{}));
+        subs.push(onSnapshot(doc(db,"room",me),s=>{const had=!!myRoom;myRoom=s.exists()?s.data():null;if(myRoom&&!had&&roomSeen)showOv(true,"Room Ready! 🔓","Admin ne room ID aur password bhej diya. Neeche dekho.");roomSeen=true;render()},()=>{}));
+      }
+    }
+    render();
+  });
+
+  $("form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const name=$("fn").value.trim(),uid=$("fu").value.trim(),team=$("ft").value.trim();
+    if(!/^[0-9]{8,12}$/.test(uid)){msg("msg","UID sirf 8 se 12 digit ka number hona chahiye.","err");return}
+    if(Object.values(approved).some(a=>a.uid===uid)){msg("msg","Ye UID pehle se registered hai.","err");return}
+    const sb=$("sb"),old=sb.innerHTML;sb.disabled=true;sb.innerHTML='<span class="spin"></span>Sending...';
+    try{
+      const bt=writeBatch(db);bt.set(doc(db,"uids",uid),{owner:me});bt.set(doc(db,"requests",me),{name,uid,team,ts:Date.now()});await bt.commit();
+      showOv(false,"Registration Submit!","Tumhari details admin ko mil gayi. Approval ka wait karo, yahin status dikhega.");
+    }catch(err){msg("msg",err&&err.code==="permission-denied"?"Ye UID ya ye Gmail pehle se registered hai. Ek UID par ek hi registration ho sakti hai.":"Submit nahi ho paya. Dobara try karo.","err")}
+    sb.disabled=false;sb.innerHTML=old;
+  });
+  $("pending").addEventListener("click",async e=>{
+    const ok=e.target.getAttribute("data-ok"),no=e.target.getAttribute("data-no");
+    try{
+      if(ok&&requests[ok]){const r=requests[ok];await setDoc(doc(db,"approved",ok),{name:r.name,uid:r.uid,team:r.team||""});if(roomCfg&&roomCfg.released)await setDoc(doc(db,"room",ok),{id:roomCfg.id,pass:roomCfg.pass,note:roomCfg.note||""})}
+      if(no){const r=requests[no];await deleteDoc(doc(db,"requests",no));if(r&&r.uid)await deleteDoc(doc(db,"uids",r.uid))}
+    }catch(x){}
+  });
+  $("cfg").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const d={title:$("c_title").value.trim()||DEF.title,start:$("c_start").value||DEF.start,prize:$("c_prize").value.trim(),mode:$("c_mode").value.trim(),entry:$("c_entry").value.trim(),slots:Math.max(1,parseInt($("c_slots").value)||48),note:$("c_note").value.trim()};
+    try{await setDoc(doc(db,"config","main"),d);msg("cmsg","✅ Save ho gaya! Website par update ho gaya.","ok")}catch(err){msg("cmsg","Save nahi hua. Dobara try karo.","err")}
+  });
+  $("r_send").onclick=async()=>{
+    const d=rdata();if(!d.id||!d.pass){msg("rmsg","Room ID aur Password dono bharo.","err");return}
+    try{
+      const ids=Object.keys(approved);
+      await setDoc(doc(db,"room","admincfg"),{released:true,...d});
+      await Promise.all(ids.map(k=>setDoc(doc(db,"room",k),d)));
+      msg("rmsg","✅ "+ids.length+" approved players ko bhej diya. Aage approve hone walon ko bhi apne aap milega.","ok");
+    }catch(e){msg("rmsg","Nahi gaya. Dobara try karo.","err")}
+  };
+  $("r_hide").onclick=async()=>{
+    try{
+      await setDoc(doc(db,"room","admincfg"),{released:false,...rdata()});
+      await Promise.all(Object.keys(approved).map(k=>deleteDoc(doc(db,"room",k))));
+      msg("rmsg","🔒 Room details sabse hide ho gaye.","ok");
+    }catch(e){msg("rmsg","Nahi hua. Dobara try karo.","err")}
+  };
+}
+</script>
+</body>
+</html>
